@@ -1,4 +1,4 @@
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 __author__ = {
     "name": "Axelle V.",
     "email": "picselvaot@gmail.com",
