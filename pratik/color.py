@@ -791,7 +791,3 @@ class Color:
         self.blue = other.blue
         self.alpha = other.alpha
         return self
-
-
-if __name__ == '__main__':
-    print(int(Color.by_hexadecimal("#00FF00")))

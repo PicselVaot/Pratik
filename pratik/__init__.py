@@ -1,11 +1,9 @@
 """ Pratik is a library of various functions and classes helping to program more efficiently and more intuitively. """
 
-import functools
 import inspect
 import json
 import os
 import pathlib
-import warnings
 
 from pratik.text import Color
 

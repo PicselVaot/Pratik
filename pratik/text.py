@@ -1,19 +1,39 @@
+""" ANSI color and style utilities for terminal output.
+
+This module provides classes and utilities to format text with ANSI escape
+sequences. It supports standard colors, RGB and hexadecimal values, background
+highlighting, and text styling such as bold, italic, and underline.
+
+Classes:
+    - Color: For text color manipulation.
+    - Highlight: For background color manipulation.
+    - Style: For text style attributes (bold, italic, etc.)
+
+Functions:
+    - generate: Utility to combine ANSI codes into a single sequence.
+    - information: Returns a formatted table of ANSI codes.
+
+Note:
+    This module depends on `pratik.color.Color` and uses a custom
+    `@deprecated` decorator for legacy API maintenance.
+"""
+
 import pratik.color
 from pratik.decorator import deprecated
 
 
 def generate(*code):
-    """For concat too many codes.
+    """ For concat too many codes.
 
-    :param code: An ANSI code or number code
-    :type code: str | int
+    Arguments:
+        code (str | int): An ANSI code or number code
 
-    :return: The ANSI escape sequence
-    :rtype: str
+    Returns:
+        str: The ANSI escape sequence
     """
 
     def normalize(x):
-        """
+        """ Normalize an ANSI code or numeric value into a clean string.
 
         Arguments:
             x (str | int):
@@ -26,7 +46,7 @@ def generate(*code):
         else:
             return str(x)
 
-    return f"\033[{';'.join(normalize(c) for c in code)}m"
+    return "\033[{}m".format(';'.join(normalize(c) for c in code))
 
 
 class Color:
@@ -45,7 +65,7 @@ class Color:
         Returns:
             str : The ANSI escape sequence
         """
-        return f"\033[38;2;{red};{green};{blue}m"
+        return Color.from_rgb(red, green, blue)
 
     @staticmethod
     @deprecated("Use `from_hexadecimal`. This function will be removed in 1.6.0.")
@@ -58,13 +78,7 @@ class Color:
         Returns:
             str : The ANSI escape sequence
         """
-        if hexadecimal[0] == "#":
-            hexadecimal = hexadecimal[1:]
-        return Color.get_rgb(
-            red=int(hexadecimal[:2], 16),
-            green=int(hexadecimal[2:4], 16),
-            blue=int(hexadecimal[4:], 16)
-        )
+        return Color.from_hexadecimal(hexadecimal)
 
     @classmethod
     def from_rgb(cls, red, green, blue):
@@ -78,11 +92,28 @@ class Color:
         Returns:
             str : The ANSI escape sequence
         """
-        return f"\033[38;2;{red};{green};{blue}m"
+        return "\033[38;2;{red};{green};{blue}m".format(red=red, green=green, blue=blue)
+
+    @classmethod
+    def apply_rgb(cls, red, green, blue, prompt):
+        """ Apply the RGB color to text.
+
+        Arguments:
+            red (int): The red color: 0 -> 255
+            green (int): The green color: 0 -> 255
+            blue (int): The blue color: 0 -> 255
+            prompt (str): The text prompt
+
+        Returns:
+            str : The prompt with the color.
+        """
+        return "\033[38;2;{red};{green};{blue}m{text}{stop}".format(
+            red=red, green=green, blue=blue, text=prompt, stop=cls.STOP
+        )
 
     @classmethod
     def from_hexadecimal(cls, hexadecimal):
-        """ Get the ANSI escape sequence for a Hex color.
+        """ Get the ANSI escape sequence for a Hexadécimal color.
 
         WARN: Alpha in hexadecimal is ignored.
 
@@ -95,8 +126,23 @@ class Color:
         return cls.from_pratik_color(pratik.color.Color.by_hexadecimal(hexadecimal))
 
     @classmethod
+    def apply_hexadecimal(cls, hexadecimal, prompt):
+        """ Apply the Hexadécimal color to text.
+
+        Arguments:
+            hexadecimal (str): The hexadecimal color: #000000 -> #FFFFFF
+            prompt (str): The text prompt
+
+        Returns:
+            str : The prompt with the color.
+        """
+        return "{ascii}{text}{stop}".format(
+            ascii=cls.from_pratik_color(pratik.color.Color.by_hexadecimal(hexadecimal)), text=prompt, stop=cls.STOP
+        )
+
+    @classmethod
     def from_pratik_color(cls, color):
-        """ Get the ANSI escape sequence for a Hex color.
+        """ Get the ANSI escape sequence for a Pratik color.
 
         WARN: Alpha is ignored.
 
@@ -107,6 +153,23 @@ class Color:
             str : The ANSI escape sequence
         """
         return cls.from_rgb(*color.rgb255)
+
+    @classmethod
+    def apply_pratik_color(cls, color, prompt):
+        """ Apply the Pratik color to text.
+
+        WARN: Alpha is ignored.
+
+        Arguments:
+            color (pratik.color.Color): The Pratik's color
+            prompt (str): The text prompt
+
+        Returns:
+            str : The prompt with the color.
+        """
+        return "{ascii}{text}{stop}".format(
+            ascii=cls.from_rgb(*color.rgb255), text=prompt, stop=cls.STOP
+        )
 
     BLACK: str = '\033[30m'
     RED: str = '\033[31m'
@@ -128,6 +191,198 @@ class Color:
 
     STOP: str = '\033[39m'
 
+    @classmethod
+    def black(cls, prompt):
+        """ Apply black color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.BLACK, prompt, cls.STOP)
+
+    @classmethod
+    def red(cls, prompt):
+        """ Apply red color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.RED, prompt, cls.STOP)
+
+    @classmethod
+    def green(cls, prompt):
+        """ Apply green color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.GREEN, prompt, cls.STOP)
+
+    @classmethod
+    def yellow(cls, prompt):
+        """ Apply yellow color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.YELLOW, prompt, cls.STOP)
+
+    @classmethod
+    def blue(cls, prompt):
+        """ Apply blue color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.BLUE, prompt, cls.STOP)
+
+    @classmethod
+    def purple(cls, prompt):
+        """ Apply purple color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.PURPLE, prompt, cls.STOP)
+
+    @classmethod
+    def cyan(cls, prompt):
+        """ Apply cyan color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.CYAN, prompt, cls.STOP)
+
+    @classmethod
+    def white(cls, prompt):
+        """ Apply white color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.WHITE, prompt, cls.STOP)
+
+    @classmethod
+    def light_black(cls, prompt):
+        """ Apply light black color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_BLACK, prompt, cls.STOP)
+
+    @classmethod
+    def light_red(cls, prompt):
+        """ Apply light red color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_RED, prompt, cls.STOP)
+
+    @classmethod
+    def light_green(cls, prompt):
+        """ Apply light green color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_GREEN, prompt, cls.STOP)
+
+    @classmethod
+    def light_yellow(cls, prompt):
+        """ Apply light yellow color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_YELLOW, prompt, cls.STOP)
+
+    @classmethod
+    def light_blue(cls, prompt):
+        """ Apply light blue color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_BLUE, prompt, cls.STOP)
+
+    @classmethod
+    def light_purple(cls, prompt):
+        """ Apply light purple color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_PURPLE, prompt, cls.STOP)
+
+    @classmethod
+    def light_cyan(cls, prompt):
+        """ Apply light cyan color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_CYAN, prompt, cls.STOP)
+
+    @classmethod
+    def light_white(cls, prompt):
+        """ Apply light white color to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the color.
+        """
+        return "{}{}{}".format(cls.LIGHT_WHITE, prompt, cls.STOP)
+
     def __init__(self, red=..., green=..., blue=..., *, hexadecimal=...):
         """ Use red, green, blue OR hexadecimal.
 
@@ -139,24 +394,43 @@ class Color:
             blue (int) : The blue color: 0 -> 255
             hexadecimal (str) : The hexadecimal color: #000000 -> #FFFFFF
         """
+        self.red = None
+        self.green = None
+        self.blue = None
         self.set(red, green, blue, hexadecimal=hexadecimal)
 
     def __str__(self):
         """Get the Hexadecimal value"""
 
         def make(x):
+            """Convert an integer into a 2-digit hexadecimal string.
+
+            Arguments:
+                x (int): Integer value to convert (0 → 255)
+
+            Returns:
+                str: Hexadecimal string (e.g. 15 → "0F")
+            """
             return hex(x).replace('0x', '').upper().rjust(2, '0')
 
-        return f"#{make(self.red)}{make(self.green)}{make(self.blue)}"
+        return "#{red}{green}{blue}".format(red=make(self.red), green=make(self.green), blue=make(self.blue))
 
     def __repr__(self):
-        return f"<ANSI Color:{self.red}, {self.green}, {self.blue}>"
+        return "<ANSI Color:{red}, {green}, {blue}>".format(red=self.red, green=self.green, blue=self.blue)
 
     def __int__(self):
         return int(str(self)[1:], 16)
 
     def __next__(self):
         def make(x):
+            """Convert an integer into a 2-digit hexadecimal string.
+
+            Arguments:
+                x (int): Integer value to convert (0 → 255)
+
+            Returns:
+                str: Hexadecimal string (e.g. 15 → "0F")
+            """
             return hex(x).replace('0x', '').upper().rjust(6, '0')
 
         value = int(self) + 1
@@ -167,7 +441,12 @@ class Color:
 
     @property
     def ansi_escape_sequence(self):
-        return self.get_hex(str(self))
+        """Return the ANSI escape sequence of this color.
+
+        Returns:
+            str: The escape sequence to apply this color to the foreground.
+        """
+        return self.from_hexadecimal(str(self))
 
     def set(self, red=..., green=..., blue=..., *, hexadecimal=...):
         """ Use red, green, blue OR hexadecimal.
@@ -224,7 +503,7 @@ class Highlight:
         Returns:
             str : The ANSI escape sequence
         """
-        Highlight.from_hexadecimal(hexadecimal)
+        return Highlight.from_hexadecimal(hexadecimal)
 
     @classmethod
     def from_rgb(cls, red, green, blue):
@@ -238,7 +517,24 @@ class Highlight:
         Returns:
             str : The ANSI escape sequence
         """
-        return f"\033[48;2;{red};{green};{blue}m"
+        return "\033[48;2;{red};{green};{blue}m".format(red=red, green=green, blue=blue)
+
+    @classmethod
+    def apply_rgb(cls, red, green, blue, prompt):
+        """ Apply the RGB highlight to text.
+
+        Arguments:
+            red (int): The red color: 0 -> 255
+            green (int): The green color: 0 -> 255
+            blue (int): The blue color: 0 -> 255
+            prompt (str): The text prompt
+
+        Returns:
+            str : The prompt with the highlight.
+        """
+        return "\033[38;2;{red};{green};{blue}m{text}{stop}".format(
+            red=red, green=green, blue=blue, text=prompt, stop=cls.STOP
+        )
 
     @classmethod
     def from_hexadecimal(cls, hexadecimal):
@@ -255,6 +551,21 @@ class Highlight:
         return cls.from_pratik_color(pratik.color.Color.by_hexadecimal(hexadecimal))
 
     @classmethod
+    def apply_hexadecimal(cls, hexadecimal, prompt):
+        """ Apply the Hexadécimal highlight to text.
+
+        Arguments:
+            hexadecimal (str): The hexadecimal color: #000000 -> #FFFFFF
+            prompt (str): The text prompt
+
+        Returns:
+            str : The prompt with the highlight.
+        """
+        return "{ascii}{text}{stop}".format(
+            ascii=cls.from_pratik_color(pratik.color.Color.by_hexadecimal(hexadecimal)), text=prompt, stop=cls.STOP
+        )
+
+    @classmethod
     def from_pratik_color(cls, color):
         """ Get the ANSI escape sequence for a Hex color.
 
@@ -267,6 +578,23 @@ class Highlight:
             str : The ANSI escape sequence
         """
         return cls.from_rgb(*color.rgb255)
+
+    @classmethod
+    def apply_pratik_color(cls, color, prompt):
+        """ Apply the Pratik highlight to text.
+
+        WARN: Alpha is ignored.
+
+        Arguments:
+            color (pratik.color.Color): The Pratik's color
+            prompt (str): The text prompt
+
+        Returns:
+            str : The prompt with the highlight.
+        """
+        return "{ascii}{text}{stop}".format(
+            ascii=cls.from_rgb(*color.rgb255), text=prompt, stop=cls.STOP
+        )
 
     BLACK: str = '\033[40m'
     RED: str = '\033[41m'
@@ -288,6 +616,198 @@ class Highlight:
 
     STOP: str = '\033[49m'
 
+    @classmethod
+    def black(cls, prompt):
+        """ Apply black in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.BLACK, prompt, cls.STOP)
+
+    @classmethod
+    def red(cls, prompt):
+        """ Apply red in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.RED, prompt, cls.STOP)
+
+    @classmethod
+    def green(cls, prompt):
+        """ Apply green in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.GREEN, prompt, cls.STOP)
+
+    @classmethod
+    def yellow(cls, prompt):
+        """ Apply yellow in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.YELLOW, prompt, cls.STOP)
+
+    @classmethod
+    def blue(cls, prompt):
+        """ Apply blue in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.BLUE, prompt, cls.STOP)
+
+    @classmethod
+    def purple(cls, prompt):
+        """ Apply purple in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.PURPLE, prompt, cls.STOP)
+
+    @classmethod
+    def cyan(cls, prompt):
+        """ Apply cyan in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.CYAN, prompt, cls.STOP)
+
+    @classmethod
+    def white(cls, prompt):
+        """ Apply white in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.WHITE, prompt, cls.STOP)
+
+    @classmethod
+    def light_black(cls, prompt):
+        """ Apply light black in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_BLACK, prompt, cls.STOP)
+
+    @classmethod
+    def light_red(cls, prompt):
+        """ Apply light red in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_RED, prompt, cls.STOP)
+
+    @classmethod
+    def light_green(cls, prompt):
+        """ Apply light green in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_GREEN, prompt, cls.STOP)
+
+    @classmethod
+    def light_yellow(cls, prompt):
+        """ Apply light yellow in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_YELLOW, prompt, cls.STOP)
+
+    @classmethod
+    def light_blue(cls, prompt):
+        """ Apply light blue in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_BLUE, prompt, cls.STOP)
+
+    @classmethod
+    def light_purple(cls, prompt):
+        """ Apply light purple in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_PURPLE, prompt, cls.STOP)
+
+    @classmethod
+    def light_cyan(cls, prompt):
+        """ Apply light cyan in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_CYAN, prompt, cls.STOP)
+
+    @classmethod
+    def light_white(cls, prompt):
+        """ Apply light white in highlight to text
+
+        Arguments:
+             prompt (str): The text prompt
+
+        Returns:
+            str: The prompt with the highlight.
+        """
+        return "{}{}{}".format(cls.LIGHT_WHITE, prompt, cls.STOP)
+
     def __init__(self, red=..., green=..., blue=..., *, hexadecimal=...):
         """ Use red, green, blue OR hexadecimal.
 
@@ -299,24 +819,43 @@ class Highlight:
             blue (int) : The blue color: 0 -> 255
             hexadecimal (str) : The hexadecimal color: #000000 -> #FFFFFF
         """
+        self.red = None
+        self.green = None
+        self.blue = None
         self.set(red, green, blue, hexadecimal=hexadecimal)
 
     def __str__(self):
         """Get the Hexadecimal value"""
 
         def make(x):
+            """Convert an integer into a 2-digit hexadecimal string.
+
+            Arguments:
+                x (int): Integer value to convert (0 → 255)
+
+            Returns:
+                str: Hexadecimal string (e.g. 15 → "0F")
+            """
             return hex(x).replace('0x', '').upper().rjust(2, '0')
 
-        return f"#{make(self.red)}{make(self.green)}{make(self.blue)}"
+        return "#{red}{green}{blue}".format(red=make(self.red), green=make(self.green), blue=make(self.blue))
 
     def __repr__(self):
-        return f"<ANSI Highlight:{self.red}, {self.green}, {self.blue}>"
+        return "<ANSI Highlight:{red}, {green}, {blue}>".format(red=self.red, green=self.green, blue=self.blue)
 
     def __int__(self):
         return int(str(self)[1:], 16)
 
     def __next__(self):
         def make(x):
+            """Convert an integer into a 2-digit hexadecimal string.
+
+            Arguments:
+                x (int): Integer value to convert (0 → 255)
+
+            Returns:
+                str: Hexadecimal string (e.g. 15 → "0F")
+            """
             return hex(x).replace('0x', '').upper().rjust(6, '0')
 
         value = int(self) + 1
@@ -327,6 +866,11 @@ class Highlight:
 
     @property
     def ansi_escape_sequence(self):
+        """Return the ANSI escape sequence of this highlight.
+
+        Returns:
+            str: The escape sequence to apply this color to the background.
+        """
         return self.get_hex(str(self))
 
     def set(self, red=..., green=..., blue=..., *, hexadecimal=...):
@@ -357,31 +901,140 @@ class Style:
     BOLD = "\033[1m"
     NO_BOLD = "\033[21m"
 
+    @classmethod
+    def bold(cls, prompt):
+        """ Apply bold to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.BOLD, prompt, cls.NO_BOLD)
+
     LOW_INTENSITY = "\033[2m"
     NO_LOW_INTENSITY = "\033[22m"
+
+    @classmethod
+    def low_intensity(cls, prompt):
+        """ Apply low intensity to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.LOW_INTENSITY, prompt, cls.NO_LOW_INTENSITY)
 
     ITALIC = "\033[3m"
     NO_ITALIC = "\033[23m"
 
+    @classmethod
+    def italic(cls, prompt):
+        """ Apply italic to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.ITALIC, prompt, cls.NO_ITALIC)
+
     UNDERLINE = "\033[4m"
     NO_UNDERLINE = "\033[24m"
+
+    @classmethod
+    def underline(cls, prompt):
+        """ Apply underline to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.UNDERLINE, prompt, cls.NO_UNDERLINE)
 
     SLOWLY_FLASHING = "\033[5m"
     NO_SLOWLY_FLASHING = "\033[25m"
 
+    @classmethod
+    def slowly_flashing(cls, prompt):
+        """ Apply slowly flashing to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.SLOWLY_FLASHING, prompt, cls.NO_SLOWLY_FLASHING)
+
     RAPIDLY_FLASHING = "\033[6m"
     NO_RAPIDLY_FLASHING = "\033[26m"
+
+    @classmethod
+    def rapidly_flashing(cls, prompt):
+        """ Apply rapidly flashing to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.RAPIDLY_FLASHING, prompt, cls.NO_RAPIDLY_FLASHING)
 
     NEGATIVE = "\033[7m"
     NO_NEGATIVE = "\033[27m"
 
+    @classmethod
+    def negative(cls, prompt):
+        """ Apply negative to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.NEGATIVE, prompt, cls.NO_NEGATIVE)
+
     HIDDEN = "\033[8m"
     NO_HIDDEN = "\033[28m"
+
+    @classmethod
+    def hidden(cls, prompt):
+        """ Apply hidden to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.HIDDEN, prompt, cls.NO_HIDDEN)
 
     STRIKETHROUGH = "\033[9m"
     NO_STRIKETHROUGH = "\033[29m"
 
+    @classmethod
+    def strikethrough(cls, prompt):
+        """ Apply strikethrough to text.
+
+        Arguments:
+            prompt (str) : The text prompt
+
+        Returns:
+            str: The text prompt with effect.
+        """
+        return "{}{}{}".format(cls.STRIKETHROUGH, prompt, cls.NO_STRIKETHROUGH)
+
     STOP_ALL = generate(*range(21, 30))
+    """str: Combined ANSI codes to reset most styles (bold, italic, underline, etc.)."""
 
 
 def information():
