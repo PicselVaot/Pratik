@@ -1,3 +1,7 @@
+import warnings
+from typing import Iterator
+
+
 class Color:
     @staticmethod
     def by_hsv(h, s, v, alpha=1.0):
@@ -156,6 +160,60 @@ class Color:
                 int(binary[:8], 2)
             )
 
+    # =-= =-= =-= =< Helper >= =-= =-= =-= #
+
+    @classmethod
+    def _verif(cls, value, min_, max_, warn=False):
+        """ Check if value is between min and max.
+
+        Arguments:
+            value (Any): The value
+            min_ (int): The min limit (Default: 0)
+            max_ (int): The max limit (Default: 255)
+
+        Returns:
+            (bool): Is correct
+        """
+        if min_ <= value <= max_:
+            return True
+        else:
+            if warn:
+                warnings.warn(Warning(f"Value must be between {min_} and {max_} (include) ({value})"))
+                return False
+            else:
+                raise ValueError(f"Value must be between {min_} and {max_} (include) ({value})")
+
+    @classmethod
+    def _verif_int(cls, value, min_=0, max_=255, *, warn=False):
+        """ Check if value is between min and max and convert.
+
+        Arguments:
+            value (Any): The value
+            min_ (int): The min limit (Default: 0)
+            max_ (int): The max limit (Default: 255)
+
+        Returns:
+            (int): The rounded value
+        """
+        cls._verif(value, min_, max_, warn)
+        return round(value)
+
+    @classmethod
+    def _verif_float(cls, value, min_=0.0, max_=1.0, *, warn=False):
+        """ Check if value is between min and max and convert.
+
+        Arguments:
+            value (Any): The value
+            min_ (int): The min limit (Default: 0.0)
+            max_ (int): The max limit (Default: 1.0)
+
+        Returns:
+            (float): The floated value
+        """
+        cls._verif(value, min_, max_, warn)
+        return float(value)
+
+
     # =-= =-= =-= =< Constructor >= =-= =-= =-= #
 
     def __init__(self, r, g, b, alpha=1.0):
@@ -170,19 +228,10 @@ class Color:
         Raises:
             ValueError: If the values are not between 0 and 1.
         """
-        if r < 0 or 1 < r:
-            raise ValueError("Red must be between 0 and 1 (include)")
-        if g < 0 or 1 < g:
-            raise ValueError("Green must be between 0 and 1 (include)")
-        if b < 0 or 1 < b:
-            raise ValueError("Blue must be between 0 and 1 (include)")
-        if alpha < 0 or 1 < alpha:
-            raise ValueError("Alpa must be between 0 and 1 (include)")
+        self.rgba = r, g, b, alpha
 
-        self.red: float = r
-        self.green: float = g
-        self.blue: float = b
-        self.alpha: float = alpha
+    def __copy__(self):
+        return Color(*self.rgba)
 
     # =-= =-= =-= =< --- >= =-= =-= =-= #
 
@@ -212,7 +261,7 @@ class Color:
     # =-= =-= =-= =< Concatenating Operators >= =-= =-= =-= #
 
     def __str__(self):
-        return f"({self.red255}, {self.green255}, {self.blue255})"
+        return f"({self.red255}, {self.green255}, {self.blue255}{f', {self.alpha255}' if self.alpha != 1.0 else ""})"
 
     def __int__(self):
         return int(self.binary, 2)
@@ -641,12 +690,66 @@ class Color:
         self.set(self.by_hexadecimal(value))
 
     @property
+    def rgb(self):
+        return self.red, self.green, self.blue
+
+    @rgb.setter
+    def rgb(self, value):
+        if len(value) == 4:
+            self.rgba = value
+        elif len(value) != 3:
+            raise ValueError(f"rgb must be of length 3 ({len(value)})")
+        r, g, b = value
+        self.red: float = self._verif_float(r)
+        self.green: float = self._verif_float(g)
+        self.blue: float = self._verif_float(b)
+
+    @property
+    def rgba(self):
+        return self.red, self.green, self.blue, self.alpha
+
+    @rgba.setter
+    def rgba(self, value):
+        if len(value) == 3:
+            self.rgb = value
+        elif len(value) != 4:
+            raise ValueError(f"rgb must be of length 4 ({len(value)})")
+        r, g, b, a = value
+        self.red: float = self._verif_float(r)
+        self.green: float = self._verif_float(g)
+        self.blue: float = self._verif_float(b)
+        self.alpha: float = self._verif_float(a)
+
+    @property
     def rgb255(self):
         return self.red255, self.green255, self.blue255
 
     @rgb255.setter
     def rgb255(self, value):
-        self.red255, self.green255, self.blue255 = value
+        if len(value) == 4:
+            self.rgba255 = value
+        elif len(value) != 3:
+            raise ValueError(f"rgb must be of length 3 ({len(value)})")
+        r, g, b = value
+        self.red255: float = self._verif_int(r)
+        self.green255: float = self._verif_int(g)
+        self.blue255: float = self._verif_int(b)
+
+    @property
+    def rgba255(self):
+        return self.red255, self.green255, self.blue255
+
+    @rgba255.setter
+    def rgba255(self, value):
+        if len(value) == 3:
+            self.rgb255 = value
+        elif len(value) != 4:
+            raise ValueError(f"rgb must be of length 3 ({len(value)})")
+        r, g, b, a = value
+        self.red255: float = self._verif_int(r)
+        self.green255: float = self._verif_int(g)
+        self.blue255: float = self._verif_int(b)
+        self.alpha255: float = self._verif_int(a)
 
     @property
     def red255(self):
@@ -730,7 +833,7 @@ class Color:
 
             hue /= 6
 
-            return round(hue, 2)
+            return hue
 
     @hue.setter
     def hue(self, value):
@@ -791,3 +894,162 @@ class Color:
         self.blue = other.blue
         self.alpha = other.alpha
         return self
+
+    def write_with(self, string):
+        """ Get the colored text
+
+        Arguments:
+            string (str): The text
+
+        Returns:
+            (str): The colored text
+        """
+        return f"{self.ascii}{string}\033[39m"
+
+class Gradient(Color):
+    def __init__(self, initial_color=...):
+        """ Constructor of the Gradient
+
+        Arguments:
+            initial_color (Color): The initial color
+        """
+        super().__init__(*(
+            initial_color if isinstance(initial_color, Color) else Color.by_hsv(0.0, 1.0, 1.0)
+        ).rgb)
+
+    def copy(self):
+        return self.__class__(initial_color=self.color)
+
+    def next(self, steps=0):
+        """ Get the next step
+
+        Arguments:
+            steps (int): The number of steps
+
+        Returns:
+            (Gradient): The next step
+        """
+        return self.copy()
+
+    @property
+    def color(self):
+        return super().__copy__()
+
+    def iter(self, length=100):
+        """ Iterate over the gradient
+
+        Arguments:
+            length (int): The number of steps
+
+        Returns:
+            (Iterator[Gradient]): The iterator over the gradient
+        """
+        steps: list[Gradient] = [self.copy()]
+        print(steps)
+        for i in range(length):
+            step = steps[-1]
+            steps.append(step.next(length))
+            print(steps)
+        return iter(steps)
+
+class HueGradient(Gradient):
+    def __init__(self, initial_color=...):
+        """ Constructor of Hue Gradient
+
+        Arguments:
+            initial_color (Color): The initial color
+        """
+        super().__init__(initial_color)
+        self._memory_hue: float = self.hue
+
+    def next(self, steps=360):
+        self._memory_hue = (self._memory_hue + 1 / steps) % 1.0
+        self.hue = self._memory_hue
+        return self.copy()
+
+class MultipleGradient(Gradient):
+    def __init__(self, *colors: Color, initial_color=..., step=...):
+        """ Constructor of Multiple Gradient
+
+        Arguments:
+            colors (Color): The colors
+            initial_color (Color): The initial color (Default : colors[0])
+            step (tuple[int, int]): The index of step
+
+        Raises:
+            ValueError: If the number of colors is less than 2
+        """
+        if len(colors) < 2:
+            raise ValueError(f"Expected at least 2 or more colors, got {len(colors)}")
+        if step is ...:
+            step = (0, 0)
+        if initial_color is ...:
+            initial_color = colors[0].copy()
+        else:
+            s0, s1 = step
+            c0, c1 = self.duo(s0, colors=colors)
+            ci = initial_color
+            if not (
+                ((c0.red <= ci.red <= c1.red) or (c0.red >= ci.red >= c1.red)) and
+                ((c0.green <= ci.green <= c1.green) or (c0.green >= ci.green >= c1.green)) and
+                ((c0.blue <= ci.blue <= c1.blue) or (c0.blue >= ci.blue >= c1.blue))
+            ):
+                print(c0, ci, c1)
+                raise ValueError(f"Initial color {initial_color} is invalid., "
+                                f"colors[{s0}] and colors[{(s0 + 1) % len(colors)}] must be enclosed in initial_colors for step {s0}")
+        super().__init__(initial_color)
+        self._all_colors: list[Color] = list(colors)
+        self._step: int = step[0]
+        self._substep: int = step[1]
+        self._memory_rgb: tuple[float, float, float] = self.rgb
+
+    def copy(self):
+        return MultipleGradient(
+            *self._all_colors,
+            initial_color=self.color,
+            step=(self._step, self._substep)
+        )
+
+    def next(self, steps=100):
+        def delta_between(c0, c1, step=1):
+            """ Get the delta between two colors
+
+            Arguments:
+                c0 (Color): The first color
+                c1 (Color): The second color
+                step (int): The number of steps
+
+            Returns:
+                tuple[float, float, float]: The delta between c0 and c1
+            """
+            r0, g0, b0 = c0.red, c0.green, c0.blue
+            r1, g1, b1 = c1.red, c1.green, c1.blue
+            return (r1 - r0) / step, (g1 - g0) / step, (b1 - b0) / step
+
+        substep: int = max(1, steps // (lc := len(self._all_colors)))
+        delta: tuple[float, float, float] = delta_between(*self.duo(self._step), substep)
+
+        print([f"(self._memory_rgb[i] + delta[i]) % 1.0 : (self._memory_rgb[i] + delta[i]) % 1.0" for i in range(3)])
+        self._memory_rgb = tuple([(self._memory_rgb[i] + delta[i]) % 1.0 for i in range(3)])
+        self.rgb = self._memory_rgb
+        self._substep += 1
+        if self._substep >= substep:
+            self._substep %= substep
+            self._step += 1
+        if self._step >= lc:
+            self._step %= lc
+        return self.copy()
+
+    def duo(self, x, colors=...):
+        """ Get the duo of gradient color
+
+        Arguments:
+            x (int): The index of the color
+            colors (list[Color] | tuple[Color]): The list of colors
+
+        Returns:
+            tuple[Color, Color]: The duo color
+        """
+        if colors is ...:
+            colors = self._all_colors
+        return colors[x], colors[x - (len(colors) - 1)]

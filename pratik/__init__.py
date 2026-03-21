@@ -4,6 +4,7 @@ import inspect
 import json
 import os
 import pathlib
+import sys
 
 from pratik.text import Color
 
@@ -127,6 +128,52 @@ def get_root(*, trigger='src'):
             root += part + '/'
             index += 1
     return root
+
+
+def get_appdata(appname, roaming=True):
+    """ Get appdata dir
+
+    Windows:
+      roaming=True  -> %APPDATA%
+      roaming=False -> %LOCALAPPDATA%
+
+    Linux:
+      $XDG_DATA_HOME or ~/.local/share
+
+    macOS:
+      ~/Library/Application Support
+
+    :: The app dir is included.
+
+    Arguments:
+        appname (str): The app name
+        roaming (bool): For Windows, if use roaming
+
+    Returns:
+        (pathlib.Path): The dirpath
+    """
+    if sys.platform.startswith('win'):
+        if roaming:
+            base = os.environ.get("APPDATA")
+        else:
+            base = os.environ.get("LOCALAPPDATA")
+        if not base:
+            base = str(pathlib.Path.home() / "AppData" / ("Roaming" if roaming else "Local"))
+    elif sys.platform.startswith('darwin'):
+        base = pathlib.Path.home() / "Library" / "Application Support"
+    else:
+        base = os.environ.get("XDG_DATA_HOME")
+        if not base:
+            base = str(pathlib.Path.home() / ".local" / "share")
+
+    if not appname:
+        path = pathlib.Path(base)
+    else:
+        path = pathlib.Path(base) / appname
+
+    if not path.exists():
+        path.mkdir(parents=True)
+    return path
 
 
 def humanize_number(__number, __fill_char='.'):
