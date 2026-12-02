@@ -1,11 +1,11 @@
 <div align="center">
 
-[![Logo Pratik](https://raw.githubusercontent.com/LassaInora/LassaInora/refs/heads/project-icon/pratik/logo.png)](https://pypi.org/project/pratik/)
+[![Logo Pratik](https://raw.githubusercontent.com/PicselVaot/PicselVaot/refs/heads/project-icon/pratik/logo.png)](https://pypi.org/project/pratik/)
 # Pratik
-[![LassaInora - Pratik](https://img.shields.io/static/v1?label=LassaInora&message=Pratik&color=yellow&logo=github)](https://github.com/LassaInora/Pratik "Go to GitHub repo")
-[![GitHub tag](https://img.shields.io/github/tag/LassaInora/Pratik?include_prereleases=&sort=semver&color=orange)](https://github.com/LassaInora/Pratik/releases/)
-[![stars - Pratik](https://img.shields.io/github/stars/LassaInora/Pratik?style=social)](https://github.com/LassaInora/Pratik)
-[![forks - Pratik](https://img.shields.io/github/forks/LassaInora/Pratik?style=social)](https://github.com/LassaInora/Pratik)
+[![PicselVaot - Pratik](https://img.shields.io/static/v1?label=PicselVaot&message=Pratik&color=yellow&logo=github)](https://github.com/PicselVaot/Pratik "Go to GitHub repo")
+[![GitHub tag](https://img.shields.io/github/tag/PicselVaot/Pratik?include_prereleases=&sort=semver&color=orange)](https://github.com/PicselVaot/Pratik/releases/)
+[![stars - Pratik](https://img.shields.io/github/stars/PicselVaot/Pratik?style=social)](https://github.com/PicselVaot/Pratik)
+[![forks - Pratik](https://img.shields.io/github/forks/PicselVaot/Pratik?style=social)](https://github.com/PicselVaot/Pratik)
 
 [![PyPI version](https://badge.fury.io/py/Pratik.svg)](https://badge.fury.io/py/Pratik)
 [![Supported Versions](https://img.shields.io/pypi/pyversions/Pratik.svg)](https://pypi.org/project/Pratik)
@@ -26,7 +26,7 @@ terminal menu manager, a Singleton class, a simple logging tool, a progress bar,
 ## Library Interface
 
 Pratik is a library of various functions and classes helping to program more efficiently and more intuitively.  
-→ [How to use the library?](https://github.com/LassaInora/Pratik/wiki)
+→ [How to use the library?](https://github.com/PicselVaot/Pratik/wiki)
 
 # History
 
@@ -38,7 +38,7 @@ Pratik replaces these archived libraries:
 
 ### Library created by
 
-* [Axelle VIANDIER (aka. LassaInora)](https://github.com/LassaInora)
+* [Axelle VIANDIER (aka. PicselVaot)](https://github.com/PicselVaot)
 
 # Licence
 
