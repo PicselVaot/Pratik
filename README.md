@@ -28,6 +28,12 @@ terminal menu manager, a Singleton class, a simple logging tool, a progress bar,
 Pratik is a library of various functions and classes helping to program more efficiently and more intuitively.  
 → [How to use the library?](https://github.com/LassaInora/Pratik/wiki)
 
+# History
+
+Pratik replaces these archived libraries:
+* [LassaLib](https://github.com/PicselVaot/LassaLib): `enter`, `menu` → `Menu`, `space_number` → `humanize_number`
+* [Text_Editing](https://github.com/PicselVaot/Text_Editing): text colors, highlights and styles → `pratik.text`
+
 # Contributors
 
 ### Library created by
